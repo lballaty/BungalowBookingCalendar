@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Pricing Details</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .pricing-table {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #007BFF;
+            color: #fff;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        tr {
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+    <h2>Price Details and availability</h2>
+    <p class="note">
+        <strong>Casa Cedra or Casa Amendoeira:</strong><br>
+        - Price is per night for 2 people<br>
+        - Each additional person: €10 per night<br>
+        - Capacity: 4+ people, write your request/requirement into the notes in the form<br><br>
+        <strong>Casa Petra:</strong><br>
+        - Price is per night for 2 people<br>
+        - Each additional person: €20 per night<br>
+        - Capacity: 6+ people, write your request/requirement into the notes in the form<br>
+        <strong style="color:red;">All Reservations must be confirmed by email before becoming binding. The schedule here may change at any time.</strong><br>        
+    </p>
+
+    <div class="pricing-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date Range</th>
+                    <th>Casa Cedra & Casa Amendoeira (Bungalows 1 & 2)</th>
+                    <th>Casa Petra (Bungalow 3)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>January 16 - February 23, 2025</td><td>€90</td><td>€130</td></tr>
+                <tr><td>February 24 - February 28, 2025</td><td>€95</td><td>€130</td></tr>
+                <tr><td>March 1 - March 31, 2025</td><td><span style="color:red;">Reserved</span></td><td><span style="color:red;">Reserved</span></td></tr>
+                <tr><td>April 1 - April 6, 2025</td><td>€95</td><td>€140</td></tr>
+                <tr><td>April 7 - April 20, 2025</td><td>€105</td><td>€160</td></tr>
+                <tr><td>April 21 - April 30, 2025</td><td>€99</td><td>€140</td></tr>
+                <tr><td>May 1 - May 25, 2025</td><td>€105</td><td>€189</td></tr>
+                <tr><td>May 26 - May 31, 2025</td><td>€95</td><td>€140</td></tr>
+                <tr><td>June 1 - August 31, 2025</td><td>€105</td><td>€170</td></tr>
+                <tr><td>October 1 - October 31, 2025</td><td>€99</td><td>€140</td></tr>
+                <tr><td>November 1 - November 30, 2025</td><td>€99</td><td><span style="color:red;">Reserved</span></td></tr>
+                <tr><td>December 1 - December 14, 2025</td><td>€105</td><td><span style="color:red;">Reserved</span></td></tr>
+                <tr><td>December 15 - December 23, 2025</td><td>€105</td><td>€140</td></tr>
+                <tr><td>December 24 - December 28, 2025</td><td>€125</td><td>€199</td></tr>
+                <tr><td>December 29, 2025 - January 2, 2026</td><td>€199</td><td>€399</td></tr>
+                <tr><td>January 15 - February 23, 2026</td><td>€90</td><td><span style="color:red;">Reserved</span></td></tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

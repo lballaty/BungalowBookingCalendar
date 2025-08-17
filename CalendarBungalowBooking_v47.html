@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bungalow Booking</title>
+  <style>
+    /* Previous styles remain the same */
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f4f4f9;
+      color: #333;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    .booking-form {
+      max-width: 600px;
+      margin: 0 auto;
+      background-color: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    .form-group textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      width: 100%;
+      font-size: 16px;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    .price-summary {
+      margin-top: 20px;
+      padding: 15px;
+      background-color: #f8f8f8;
+      border-radius: 4px;
+    }
+    .price-summary h3 {
+      margin-top: 0;
+      color: #555;
+    }
+    .price-summary table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    .price-summary th, .price-summary td {
+      border-bottom: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <h2>Bungalow Booking</h2>
+  <div class="booking-form">
+    <div class="form-group">
+      <label for="bungalow-selection">Select Bungalow(s)</label>
+<select id="bungalow-selection" name="bungalow-selection" multiple required>
+  <option value="1" selected>Bungalow 1</option>
+  <option value="2">Bungalow 2</option>
+  <option value="3">Bungalow 3</option>
+</select>
+
+    </div>
+
+
+    <div class="form-group">
+      <label for="checkin-date">Check-in Date</label>
+      <input type="date" id="checkin-date" name="checkin-date" required>
+    </div>
+    <div class="form-group">
+      <label for="checkout-date">Check-out Date</label>
+      <input type="date" id="checkout-date" name="checkout-date" required>
+    </div>
+
+    
+    <div class="form-group">
+      <label for="guests-bungalow1">Guests in Bungalow 1</label>
+      <input type="number" id="guests-bungalow1" name="guests-bungalow1" min="1" max="10" value="2">
+    </div>
+    <div class="form-group">
+      <label for="guests-bungalow2">Guests in Bungalow 2</label>
+      <input type="number" id="guests-bungalow2" name="guests-bungalow2" min="1" max="10" value="2">
+    </div>
+    <div class="form-group">
+      <label for="guests-bungalow3">Guests in Bungalow 3</label>
+      <input type="number" id="guests-bungalow3" name="guests-bungalow3" min="1" max="10" value="2">
+    </div>
+    
+    <div class="form-group">
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" required>
+    </div>
+    <div class="form-group">
+      <label for="contact">Email Address</label>
+      <input type="email" id="contact" name="contact" required>
+    </div>
+    <div class="form-group">
+      <label for="comment">Additional Comments (optional)</label>
+      <textarea id="comment" name="comment"></textarea>
+    </div>
+        <div id="error-message" style="display:none; color:red; margin-bottom:15px;"></div>
+
+    <div class="form-group">
+      <button id="calculate-btn" type="button">Calculate Price</button>
+    </div>
+
+    <div class="price-summary" id="price-summary">
+      <h3>Price Summary</h3>
+      <table>
+        <tr><th>Number of Nights</th><td id="number-of-nights">-</td></tr>
+        <tr><th>Average Nightly (Entire Stay)</th><td id="per-night-rate">-</td></tr>
+        <tr><th>Price per Guest (Entire Stay)</th><td id="perGuestRate">-</td></tr>
+        <tr><th>Average Nightly per Guest</th><td id="per-night-rate-per-guest">-</td></tr>
+        <tr><th>Cleaning Fee</th><td id="cleaning-fee">-</td></tr>
+        <tr><th>Additional Guest Fee</th><td id="additional-guest-fee">-</td></tr>
+        <tr class="total-row"><th>Total Price</th><td class="total" id="total-price">-</td></tr>
+      </table>
+    </div>
+
+    <div class="form-group">
+      <button id="send-email-btn" type="button" style="display: none;">Send Booking Request</button>
+    </div>
+  </div>
+
+  <script>
+// Pricing periods definition for Bungalow 1 & 2
+const pricingPeriods = [
+  { start: "2025-01-16", end: "2025-02-23", price: 90 },
+  { start: "2025-02-24", end: "2025-02-28", price: 95 },
+  { start: "2025-04-01", end: "2025-04-06", price: 95 },
+  { start: "2025-04-07", end: "2025-04-20", price: 105 },
+  { start: "2025-04-21", end: "2025-04-30", price: 99 },
+  { start: "2025-05-01", end: "2025-05-25", price: 105 },
+  { start: "2025-05-26", end: "2025-05-31", price: 99 },
+  { start: "2025-06-01", end: "2025-08-31", price: 110 }
+];
+
+// Pricing for Bungalow 3
+const pricingBungalow3 = [
+  { start: "01-01", end: "02-28", price: 130 },
+  { start: "03-01", end: "04-06", price: 140 },
+  { start: "04-07", end: "04-20", price: 160 },
+  { start: "05-01", end: "05-31", price: 189 },
+  { start: "06-01", end: "09-30", price: 170 },
+  { start: "10-01", end: "10-31", price: 150 },
+  { start: "11-01", end: "11-30", price: 135 },
+  { start: "12-01", end: "12-23", price: 140 },
+  { start: "12-24", end: "12-29", price: 199 },
+  { start: "12-30", end: "12-31", price: 399 }
+];
+
+
+const ADDITIONAL_GUEST_RATE_B12 = 10; // For Bungalows 1 & 2
+const ADDITIONAL_GUEST_RATE_B3 = 20; // For Bungalow 3
+const CLEANING_FEE = 100;
+const BOOKING_EMAIL = 'info@gomadeira.co';
+
+
+// Get DOM elements
+const elements = {
+  bungalowSelection: document.getElementById("bungalow-selection"),
+  checkinDate: document.getElementById("checkin-date"),
+  checkoutDate: document.getElementById("checkout-date"),
+  guestsBungalow1: document.getElementById("guests-bungalow1"),
+  guestsBungalow2: document.getElementById("guests-bungalow2"),
+  guestsBungalow3: document.getElementById("guests-bungalow3"), // New field for Bungalow 3
+  numberOfNights: document.getElementById("number-of-nights"),
+  perNightRate: document.getElementById("per-night-rate"),
+  perGuestRate: document.getElementById("perGuestRate"),
+  cleaningFee: document.getElementById("cleaning-fee"),
+  additionalGuestFee: document.getElementById("additional-guest-fee"),
+  totalPrice: document.getElementById("total-price"),
+  perNightRatePerGuest: document.getElementById("per-night-rate-per-guest"),
+  calculateBtn: document.getElementById("calculate-btn"),
+  sendEmailBtn: document.getElementById("send-email-btn"),
+  errorMessage: document.getElementById("error-message"),
+  nameField: document.getElementById("name-field"),
+  contactField: document.getElementById("contact-field"),
+  commentField: document.getElementById("comment-field")
+};
+
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    elements.checkinDate.min = today;
+    elements.checkoutDate.min = today;
+
+let errorTimeout;
+
+function showError(message) {
+  elements.errorMessage.textContent = message;
+  elements.errorMessage.style.display = 'block';
+
+  if (errorTimeout) clearTimeout(errorTimeout); // Reset existing timeout
+
+  errorTimeout = setTimeout(() => {
+    elements.errorMessage.style.display = 'none';
+  }, 5000);
+}
+
+
+    // set initial display for error messages and Send Email Button
+    // Reset fields so that they are empty on next calculation
+
+    function resetState() {
+
+  elements.errorMessage.style.display = 'none';
+  elements.sendEmailBtn.style.display = 'none';
+
+  document.getElementById("number-of-nights").textContent = "-";
+  document.getElementById("per-night-rate").textContent = "-";
+  document.getElementById("perGuestRate").textContent = "-";
+  document.getElementById("cleaning-fee").textContent = "-";
+  document.getElementById("additional-guest-fee").textContent = "-";
+  document.getElementById("total-price").textContent = "-";
+  document.getElementById("per-night-rate-per-guest").textContent = "-";
+}
+
+
+function updateGuestFields() {
+  const selectedBungalows = Array.from(elements.bungalowSelection.selectedOptions).map(opt => opt.value);
+  
+  ["1", "2", "3"].forEach(bungalow => {
+    const guestField = document.getElementById(`guests-bungalow${bungalow}`);
+    
+    if (selectedBungalows.includes(bungalow)) {
+      guestField.style.display = "block";
+    } else {
+      guestField.style.display = "none";
+      //guestField.value = "2"; // Reset to default when hidden
+    }
+  });
+}
+
+
+function getPriceForDate(date, bungalow) {
+  if (bungalow === "3") {
+    const monthDay = date.toISOString().slice(5, 10);
+    const period = pricingBungalow3.find(p => monthDay >= p.start && monthDay <= p.end);
+    return period ? period.price : pricingBungalow3[0].price; // Use first valid price instead of a hardcoded number
+  }
+  const period = pricingPeriods.find(p => date >= new Date(p.start) && date <= new Date(p.end));
+  return period ? period.price : pricingPeriods[0].price; // Use first valid price instead of 110
+}
+
+
+function calculateTotalPrice() {
+  resetState();
+
+const selectedBungalows = Array.from(document.getElementById("bungalow-selection").selectedOptions).map(opt => opt.value);
+
+ const checkinValue = document.getElementById("checkin-date").value;
+const checkoutValue = document.getElementById("checkout-date").value;
+
+// First, check if the fields are empty
+if (!checkinValue || !checkoutValue) {
+  showError("Please select valid check-in and check-out dates.");
+  return;
+}
+
+const checkin = new Date(checkinValue);
+const checkout = new Date(checkoutValue);
+
+// Check if dates are invalid or if check-in is after or equal to check-out
+if (isNaN(checkin.getTime()) || isNaN(checkout.getTime()) || checkin >= checkout) {
+  showError("Please select valid check-in and check-out dates.");
+  return;
+}
+
+
+  const numberOfNights = Math.ceil((checkout - checkin) / (1000 * 60 * 60 * 24));
+
+let totalNightly = 0;
+
+// Assume clearning fees may be different for bungalow in future
+//let totalCleaningFee = selectedBungalows.length * CLEANING_FEE; // Add missing cleaning fee
+
+let totalCleaningFee = 0;
+selectedBungalows.forEach(bungalow => {
+    // For now, all bungalows have a 100€ cleaning fee.
+    totalCleaningFee += CLEANING_FEE;
+});
+
+
+
+let totalAdditionalGuestFee = 0;
+let totalGuests = 0;
+
+  let currentDate = new Date(checkin);
+
+  while (currentDate < checkout) {
+    selectedBungalows.forEach(bungalow => {
+      totalNightly += getPriceForDate(currentDate, bungalow);
+    });
+    currentDate.setDate(currentDate.getDate() + 1);
+  }
+
+  selectedBungalows.forEach(bungalow => {
+    
+    const guestInput = document.getElementById(`guests-bungalow${bungalow}`);
+let guests = 2; // Default to 2 guests
+
+if (guestInput && guestInput.value) {
+    const parsedGuests = parseInt(guestInput.value);
+    if (!isNaN(parsedGuests) && parsedGuests > 0) {
+        guests = parsedGuests;  // Only update if it's a valid positive number
+    }
+}
+
+    const extraGuests = Math.max(0, guests - 2);
+    const guestRate = bungalow === "3" ? ADDITIONAL_GUEST_RATE_B3 : ADDITIONAL_GUEST_RATE_B12;
+    totalAdditionalGuestFee += extraGuests * guestRate * numberOfNights;
+    totalGuests += guests;
+    //totalCleaningFee += CLEANING_FEE; // Apply cleaning fee per bungalow
+
+  });
+
+  const totalPrice = totalNightly + totalCleaningFee + totalAdditionalGuestFee;
+  document.getElementById("cleaning-fee").textContent = `${totalCleaningFee}€`; 
+  document.getElementById("total-price").textContent = `${totalPrice}€`;
+
+
+  const averageNightlyRate = totalPrice / numberOfNights;
+  const averagePerGuestRate = totalPrice / totalGuests;
+  const averageNightlyRatePerGuest = totalPrice / (numberOfNights * totalGuests);
+
+  document.getElementById("number-of-nights").textContent = `${numberOfNights}`;
+document.getElementById("per-night-rate").textContent = `${averageNightlyRate.toFixed(2)}€`;
+document.getElementById("perGuestRate").textContent = `${averagePerGuestRate.toFixed(2)}€`;
+document.getElementById("per-night-rate-per-guest").textContent = `${averageNightlyRatePerGuest.toFixed(2)}€`;
+document.getElementById("cleaning-fee").textContent = `${totalCleaningFee}€`;
+document.getElementById("additional-guest-fee").textContent = `${totalAdditionalGuestFee}€`;
+
+
+// display the sendmail button only if there is a number in the number is greater than zero.
+
+
+// Find the lowest nightly price across all bungalows dynamically
+const lowestB12Price = Math.min(...pricingPeriods.map(p => p.price));  // Min price for Bungalows 1 & 2
+const lowestB3Price = Math.min(...pricingBungalow3.map(p => p.price)); // Min price for Bungalow 3
+const lowestNightlyRate = Math.min(lowestB12Price, lowestB3Price);  // Get the absolute lowest price
+
+const minValidPrice = lowestNightlyRate + CLEANING_FEE; // Minimum valid price is 1 night + cleaning fee
+
+// Ensure the send email button is only displayed if the price calculation is valid
+elements.sendEmailBtn.style.display = (!isNaN(totalPrice) && totalPrice >= minValidPrice) ? "block" : "none";
+
+
+
+// ================= DEBUGGING SECTION =================
+// Uncomment these lines to troubleshoot calculations
+/*
+console.log("Number of Nights:", numberOfNights);
+console.log("Total Nightly Cost:", totalNightly);
+console.log("Total Cleaning Fee:", totalCleaningFee);
+console.log("Total Additional Guest Fee:", totalAdditionalGuestFee);
+console.log("Total Guests:", totalGuests);
+console.log("Total Price:", totalPrice);
+console.log("Average Nightly Rate:", averageNightlyRate.toFixed(2));
+console.log("Average Per Guest Rate:", averagePerGuestRate.toFixed(2));
+console.log("Average Nightly Rate Per Guest:", averageNightlyRatePerGuest.toFixed(2));
+*/
+// ================= END DEBUGGING SECTION =================
+
+document.getElementById('price-summary').scrollIntoView({ behavior: 'smooth' });
+
+}
+
+
+// validate the various input fields and dependencies.
+
+function validateForm() {
+  const name = document.getElementById("name").value.trim();
+  const email = document.getElementById("contact").value.trim();
+  const selectedBungalows = Array.from(document.getElementById("bungalow-selection").selectedOptions).map(opt => opt.value);
+
+  if (!name) {
+    showError("Please enter your name.");
+    return false;
+  }
+
+  const emailRegex = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,6}$/;
+  if (!email || !emailRegex.test(email)) {
+    showError("Please enter a valid email address.");
+    return false;
+  }
+
+  if (selectedBungalows.length === 0) {
+    showError("Please select at least one bungalow.");
+    return false;
+  }
+
+  return true;
+}
+
+
+function sendEmail() {
+  if (!validateForm()) return;
+
+  const selectedBungalows = Array.from(document.getElementById("bungalow-selection").selectedOptions).map(opt => opt.value);
+  let guestsInfo = "";
+  
+  selectedBungalows.forEach(bungalow => {
+    const guests = document.getElementById(`guests-bungalow${bungalow}`).value;
+    guestsInfo += `Bungalow ${bungalow}: ${guests} guests\n`;
+  });
+
+  const emailBody = `
+Bungalow Booking Request
+
+Booking Details:
+---------------
+---------------
+
+Name: ${document.getElementById("name").value}
+Email: ${document.getElementById("contact").value}
+Bungalows: ${selectedBungalows.join(", ")}
+Check-in: ${document.getElementById("checkin-date").value}
+Check-out: ${document.getElementById("checkout-date").value}
+${guestsInfo}
+
+Price Details:
+-------------
+-------------
+
+Number of Nights: ${document.getElementById("number-of-nights").textContent}
+Average Per Guest Rate: ${document.getElementById("perGuestRate").textContent}
+Per Night Rate: ${document.getElementById("per-night-rate").textContent}
+Cleaning Fee: ${document.getElementById("cleaning-fee").textContent}
+Additional Guest Fee: ${document.getElementById("additional-guest-fee").textContent}
+Total Price: ${document.getElementById("total-price").textContent}
+
+Additional Comments:
+------------------
+------------------
+${document.getElementById("comment").value || "None"}`;
+
+  const emailLink = `mailto:${BOOKING_EMAIL}?subject=Bungalow Booking Request&body=${encodeURIComponent(emailBody)}`;
+  window.location.href = emailLink;
+}
+
+    // ----------Event Listeners==============
+    elements.bungalowSelection.addEventListener("change", function () {
+  updateGuestFields();
+  resetState(); // Clear out old calculation results
+});
+
+
+// Attach event listeners to buttons and selection fields
+document.getElementById("calculate-btn").addEventListener("click", calculateTotalPrice);
+document.getElementById("send-email-btn").addEventListener("click", sendEmail);
+
+// Ensures at least one bungalow is always selected
+document.getElementById("bungalow-selection").addEventListener("change", function () {
+  if (this.selectedOptions.length === 0) {
+    this.value = "1"; // Default to Bungalow 1 if all are deselected
+  }
+});
+
+// Initialize guest fields on load
+updateGuestFields();
+  </script>
+
+
